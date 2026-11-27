@@ -1,0 +1,11 @@
+{
+  "mcpServers": {
+    "station-z": {
+      "type": "http",
+      "url": "${user_config.server_url}/mcp",
+      "headers": {
+        "X-Station-Z-Plugin": "0.4.0"
+      }
+    }
+  }
+}

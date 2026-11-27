@@ -1,0 +1,156 @@
+# Station Z for Claude Code, Codex and OpenCode
+
+Keeps your Station Z board in step with your work, so nobody updates it by hand. The same plugin works in Claude Code, in Codex and in OpenCode: see [Codex](#codex) and [OpenCode](#opencode) for installing it there. As Claude Code works in a Station Z repository it:
+
+- **starts the Task** for the work, or creates one, and moves it to In Progress with you as Execution Owner, shown as "*your name* via Claude Code": you answer for the work Claude does
+- **gathers small changes** (typos, dependency bumps, config tweaks) as Subtasks on a rolling **System maintenance** Task, 15 at a time
+- **hands off** when the pull request opens: the pull request is linked, Claude's summary is recorded as agent-reported, and the Task moves to Review (small changes complete)
+- **records discovered work** in the backlog for later
+- **adds Tasks you ask for**: say "add a card for exporting the board as CSV" (or run `/station-z:add`) and the Task waits in the backlog with you as Primary Owner, not started
+- **corrects Tasks you ask it to**: say "rename SZ-23" and Claude edits the title or description, under the same rules as your own edit. Acceptance Criteria, owners, Deliverable and parent stay yours to change
+- **asks on the Task** when only a person can answer something and the work can go on without it, instead of waiting in the terminal. What you can answer it asks you in the conversation; it asks on the Task when someone else must answer or you are away. Claude names who should answer (otherwise the Task's Primary Owner is asked), keeps working on what doesn't depend on the answer, and reads the answer before the step that does. It takes the question back when it no longer needs it, and before handing off it names any still open
+- **answers when it is @mentioned**: while a Task is in progress, a teammate can put a question to the agent working on it, and Claude answers it the next time it checks the Task's questions. Claude answers as itself, shown as "Claude Code for *your name*", never on your behalf: a question put to you stays yours to answer. Questions are discussion, not the record: Claude never writes an answer into the record; when one should be recorded it proposes it as knowledge for a person to decide
+
+Every step appears in the Task's Work History as "Claude Code for *your name*", except questions, which are discussion and stay off it. Approvals that starting work needs are given automatically and marked as automatic. If someone else was Execution Owner, you take over: the change is recorded, and they are told in their action inbox.
+
+## Install
+
+The plugin is published at [adim86/station-z](https://github.com/adim86/station-z), so anyone can install it. It carries the Station Z MCP server, so installing it adds both, and one command from a terminal does that and signs in:
+
+```
+claude plugin marketplace add adim86/station-z &&
+claude plugin install station-z@station-z &&
+claude mcp login plugin:station-z:station-z
+```
+
+Or, in Claude Code:
+
+```
+/plugin marketplace add adim86/station-z
+/plugin install station-z@station-z
+```
+
+The Mac app's setup shows the same command for each agent, with a Plugin light and an MCP light that turn green as the agent connects.
+
+Claude Code asks for one setting when you install from inside it; from a terminal, add `--config server_url=…` to the install line:
+
+| Setting | What to enter |
+|---|---|
+| Station Z address | Where the API runs. Default `https://api.stationz.app`; enter `http://localhost:3000` for a server running on your Mac |
+
+Change it later with `/plugin configure station-z@station-z`.
+
+## Sign in
+
+There is no token to copy. The first time Claude Code uses Station Z it shows that Station Z needs sign-in. In Claude Code, run `/mcp`, choose **station-z** and **Authenticate**. Your browser opens a Station Z page and the Station Z app asks you to approve the connection; choose **Connect**. From a terminal, `claude mcp login plugin:station-z:station-z` does the same.
+
+The connection belongs to Claude Code, not to your Mac app session: signing out of the app leaves it working. To disconnect, choose **Revoke** in **Settings › Agents**.
+
+**Updating to 0.4.0.** Version 0.4.0 teaches Claude when to ask on a Task and how to answer. Update the plugin with `/plugin` in Claude Code, then restart Claude Code; the Mac app tells you when the release you run is older than the one it expects.
+
+**Updating from 0.1.0.** The plugin no longer uses a pasted token, so after you update, Claude Code shows that Station Z needs sign-in once. Run `/mcp`, choose **station-z** and **Authenticate**.
+
+## Codex
+
+Codex installs the same plugin from the same marketplace: the same skills, the same two hooks, and its own connection to Station Z, shown as "Codex for *your name*". One command installs it and signs in:
+
+```
+codex plugin marketplace add adim86/station-z &&
+codex plugin add station-z@station-z &&
+codex mcp login station-z
+```
+
+The Codex app reads the same settings as the CLI (`~/.codex`), so the plugin installed from a terminal is there too.
+
+**Sign in.** If Codex says Station Z needs sign-in, run `codex mcp login station-z`. Your browser opens a Station Z page and the Station Z app asks you to approve the connection; choose **Connect**. As with Claude Code, the connection is Codex's own, and **Settings › Agents** in the Mac app can revoke it.
+
+**Trust the hooks.** Codex doesn't run a plugin's hooks until you trust them. In the Codex CLI, run `/hooks`; in the Codex app, choose **Review hooks** in the composer or open **Settings › Hooks**. Trust both Station Z hooks: one tells Codex the Project and branch when a session starts, the other reminds it to hand off after `gh pr create`. Without them the tools and skills still work, but Codex has to be asked to start and hand off. An update that changes a hook asks again.
+
+**Remove an earlier connection.** If you connected Codex with `codex mcp add station-z` before installing the plugin, remove it with `codex mcp remove station-z`. A server of your own named `station-z` takes the place of the plugin's, and doesn't tell Station Z which plugin release Codex runs.
+
+**Another server.** Codex has no plugin settings, so the plugin connects to `https://api.stationz.app`. For a server running on your Mac, add your own `station-z` server in `~/.codex/config.toml`, which takes the place of the plugin's, then sign in to it with `codex mcp login station-z`:
+
+```toml
+[mcp_servers.station-z]
+url = "http://localhost:3000/mcp"
+http_headers = { "X-Station-Z-Plugin" = "0.4.0" }
+```
+
+**Commands.** The plugin's skills (start, finish and add) are Codex skills too: ask for them by name, for example "use the Station Z start skill for SZ-12", or pick them from the skills list. As in Claude Code you rarely need them once the hooks are trusted.
+
+**Updating.** Run `codex plugin marketplace upgrade station-z`, then `codex plugin add station-z@station-z`, and restart Codex.
+
+## OpenCode
+
+OpenCode 2 runs the same plugin: the same skills, a plugin module ([opencode/server.js](opencode/server.js)) that does what the two hooks do, and its own connection to Station Z, shown as "OpenCode for *your name*". OpenCode 1.x has a different plugin system and isn't supported yet; it can still [connect without the plugin](#without-the-plugin).
+
+```
+opencode plugin add "git+https://github.com/adim86/station-z.git#path:/plugins/station-z" &&
+opencode mcp auth station-z
+```
+
+**Sign in.** The plugin adds a server named `station-z`, and `opencode mcp auth station-z` signs in to it (so does `/mcps` in OpenCode). Your browser opens a Station Z page and the Station Z app asks you to approve the connection; choose **Connect**. **Settings › Agents** in the Mac app can revoke it.
+
+**What it does.** In a repository with a `.station-z.json`, it adds to the agent's instructions the same note the session start hook gives Claude Code: the Project, the company, and the Task the branch names. It reads the branch again as you switch. After `gh pr create`, or a GitHub tool's `create_pull_request`, it reminds the agent to call `finish_work` with the pull request until the agent does. The skills are named `station-z-track-work`, `station-z-start`, `station-z-finish` and `station-z-add`; OpenCode has no `/station-z:…` commands, so ask for a skill by name, for example "use the station-z-start skill for SZ-12".
+
+**Another server.** Give the plugin a `server_url` option in `~/.config/opencode/opencode.json`:
+
+```json
+{
+  "plugins": [
+    {
+      "package": "git+https://github.com/adim86/station-z.git#path:/plugins/station-z",
+      "options": { "server_url": "http://localhost:3000" }
+    }
+  ]
+}
+```
+
+A `station-z` server you configured yourself takes the place of the plugin's and keeps its address and sign-in; the plugin only adds its release to it, so the Mac app knows the plugin is there.
+
+**Updating.** OpenCode keeps the copy it first installed from git, and `opencode plugin update` doesn't look at git, so it finds nothing to update. Remove the plugin with `opencode plugin remove` and the address you added, then add the release you want, named by its tag or commit:
+
+```
+opencode plugin add "git+https://github.com/adim86/station-z.git#<tag or commit>::path:/plugins/station-z"
+```
+
+### Without the plugin
+
+Any MCP client, OpenCode 1.x included, can connect to `/mcp` alone and sign in the same way. The server tells such agents to read the Project key from `.station-z.json`, and its tools also take `repository` (the GitHub `owner/name` of the git remote) to find the Project linked to that repository. The board keeps up when the agent follows those instructions, but nothing reminds it to hand off when a pull request opens, and for OpenCode the Mac app asks you to install the plugin.
+
+## Is it working?
+
+The plugin names itself and its release to Station Z on every call. **Where work stands** and **Settings › Agents** in the Mac app then show, for Claude Code and any other agent you connected, whether it is working, whether its latest calls are failing, whether Station Z disconnected it, and whether Claude Code, Codex or OpenCode is connected without this plugin or with an older release. Any of them connected over MCP alone works, but the board keeps up less reliably, so the app asks you to install the plugin.
+
+## Link a repository to its Project
+
+Commit a `.station-z.json` at the repository root:
+
+```json
+{ "project": "SZ" }
+```
+
+Add `"company": "Blinq"` if several of your companies use the same Project key. In repositories without this file the plugin stays silent.
+
+## How it decides
+
+- **Which Task.** A branch named after a Task (`sz-57-tidy-logger`, or `feature/sz-57-…`) links to it. Otherwise Claude searches the Project's Tasks for one this work delivers, and creates a new Task when none clearly matches.
+- **Small or standard.** Small means no new behaviour for users, no product decision and roughly under 50 changed lines. Anything else, or anything unclear, gets its own Task. Say "make this its own Task" or "this is maintenance" to decide yourself.
+- **Existing Tasks.** A Task in Review reopens to In Progress. A complete Task stays complete and gets a linked follow-up.
+- **Maintenance.** Each System maintenance Task takes 15 small changes; the 16th opens the next one. It completes automatically once all 15 are complete. Its Primary Owner is the Project's lead.
+
+## Commands
+
+| Command | Does |
+|---|---|
+| `/station-z:start [SZ-12 \| description]` | Start tracking a piece of work now |
+| `/station-z:finish [notes]` | Hand off the current work with its pull request |
+| `/station-z:add [description]` | Add a Task to the backlog without starting it |
+
+You rarely need them: a session start hook tells Claude the Project and branch, and a hook after `gh pr create` (or a GitHub MCP `create_pull_request`) reminds Claude to hand off.
+
+## What it does not do yet
+
+- Confirm completion of a Task in Review. That stays with its Primary Owner or a project lead.
+- React to GitHub on its own. Merges, reviews and CI results arrive with the GitHub integration in a later phase.
+- Act with less access than you. Claude has its own connection, which you can revoke, but it works with all of your access and is labelled as acting for you; access limited per Project or per tool comes later.

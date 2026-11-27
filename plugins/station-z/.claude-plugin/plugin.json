@@ -1,0 +1,17 @@
+{
+  "name": "station-z",
+  "displayName": "Station Z",
+  "version": "0.4.0",
+  "description": "Keeps your Station Z board in step with your work. Claude Code starts, creates and hands off Tasks as it codes, and gathers small changes on a rolling maintenance Task.",
+  "author": { "name": "Blinq" },
+  "repository": "https://github.com/adim86/station-z",
+  "keywords": ["station-z", "project-management", "tasks", "mcp"],
+  "userConfig": {
+    "server_url": {
+      "type": "string",
+      "title": "Station Z address",
+      "description": "Where your Station Z API runs, without a trailing slash.",
+      "default": "https://api.stationz.app"
+    }
+  }
+}

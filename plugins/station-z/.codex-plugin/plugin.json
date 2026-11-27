@@ -1,0 +1,23 @@
+{
+  "name": "station-z",
+  "version": "0.4.0",
+  "description": "Keeps your Station Z board in step with your work. Codex starts, creates and hands off Tasks as it codes, and gathers small changes on a rolling maintenance Task.",
+  "author": { "name": "Blinq" },
+  "repository": "https://github.com/adim86/station-z",
+  "keywords": ["station-z", "project-management", "tasks", "mcp"],
+  "skills": "./skills/",
+  "mcpServers": "./codex.mcp.json",
+  "hooks": "./hooks/hooks.json",
+  "interface": {
+    "displayName": "Station Z",
+    "shortDescription": "Keep your Station Z board in step with your work",
+    "longDescription": "Codex starts the Task for the work, gathers small changes on a rolling maintenance Task, asks on the Task when only a person can answer, and hands off with the pull request, so the board follows the work without anyone updating it by hand.",
+    "developerName": "Blinq",
+    "category": "Productivity",
+    "capabilities": ["Read", "Write"],
+    "defaultPrompt": [
+      "Start tracking this work on the Station Z board",
+      "Add a Task to the Station Z backlog"
+    ]
+  }
+}

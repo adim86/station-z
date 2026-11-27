@@ -1,0 +1,17 @@
+{
+  "name": "station-z-opencode",
+  "version": "0.4.0",
+  "description": "Keeps your Station Z board in step with your work. OpenCode starts, creates and hands off Tasks as it codes, and gathers small changes on a rolling maintenance Task.",
+  "private": true,
+  "type": "module",
+  "author": "Blinq",
+  "repository": "https://github.com/adim86/station-z",
+  "exports": {
+    "./server": "./opencode/server.js"
+  },
+  "files": [
+    "opencode/server.js",
+    "skills",
+    "README.md"
+  ]
+}

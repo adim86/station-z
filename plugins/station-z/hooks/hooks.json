@@ -1,0 +1,20 @@
+{
+  "description": "Tell the agent (Claude Code or Codex) which Station Z Project and Task the work belongs to, and to hand off when a pull request opens.",
+  "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          { "type": "command", "command": "\"${CLAUDE_PLUGIN_ROOT}/scripts/session-start.sh\"" }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "^(Bash|mcp__.*__create_pull_request)$",
+        "hooks": [
+          { "type": "command", "command": "\"${CLAUDE_PLUGIN_ROOT}/scripts/after-pull-request.sh\"" }
+        ]
+      }
+    ]
+  }
+}

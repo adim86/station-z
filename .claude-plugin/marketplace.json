@@ -1,0 +1,12 @@
+{
+  "name": "station-z",
+  "description": "Claude Code, Codex and OpenCode plugins for Station Z, made by Blinq.",
+  "owner": { "name": "Blinq" },
+  "plugins": [
+    {
+      "name": "station-z",
+      "source": "./plugins/station-z",
+      "description": "Keeps your Station Z board in step with your work as Claude Code, Codex or OpenCode codes."
+    }
+  ]
+}

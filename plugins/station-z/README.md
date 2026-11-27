@@ -108,11 +108,14 @@ opencode mcp auth station-z
 
 A `station-z` server you configured yourself takes the place of the plugin's and keeps its address and sign-in; the plugin only adds its release to it, so the Mac app knows the plugin is there.
 
-**Updating.** OpenCode keeps the copy it first installed from git, and `opencode plugin update` doesn't look at git, so it finds nothing to update. Remove the plugin with `opencode plugin remove` and the address you added, then add the release you want, named by its tag or commit:
+**Updating.** OpenCode keeps the copy it first installed from git; `opencode plugin check` (OpenCode 2.4) shows the commit you run. To move to the latest release, remove the plugin and add it again, which is what the Mac app shows when yours is older:
 
 ```
-opencode plugin add "git+https://github.com/adim86/station-z.git#<tag or commit>::path:/plugins/station-z"
+opencode plugin remove "git+https://github.com/adim86/station-z.git#path:/plugins/station-z" &&
+opencode plugin add "git+https://github.com/adim86/station-z.git#path:/plugins/station-z"
 ```
+
+To pin a release instead, name its tag or commit: `"git+https://github.com/adim86/station-z.git#v0.4.0::path:/plugins/station-z"`.
 
 ### Without the plugin
 

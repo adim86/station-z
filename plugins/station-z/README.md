@@ -32,6 +32,8 @@ Or, in Claude Code:
 
 The Mac app's setup shows the same command for each agent, with a Plugin light and an MCP light that turn green as the agent connects.
 
+**Added it from adim86/stationz before?** That marketplace is also named station-z, so adding the public one fails until you remove it: run `claude plugin marketplace remove station-z` first, which also uninstalls the plugin it brought, then the command above. In Codex, `codex plugin marketplace remove station-z` does the same.
+
 Claude Code asks for one setting when you install from inside it; from a terminal, add `--config server_url=…` to the install line:
 
 | Setting | What to enter |
@@ -46,7 +48,7 @@ There is no token to copy. The first time Claude Code uses Station Z it shows th
 
 The connection belongs to Claude Code, not to your Mac app session: signing out of the app leaves it working. To disconnect, choose **Revoke** in **Settings › Agents**.
 
-**Updating to 0.4.0.** Version 0.4.0 teaches Claude when to ask on a Task and how to answer. Update the plugin with `/plugin` in Claude Code, then restart Claude Code; the Mac app tells you when the release you run is older than the one it expects.
+**Updating to 0.4.4.** Version 0.4.4 has Claude send a picture of finished work that has something to look at, so the Timeline shows it. Version 0.4.3 teaches Claude to propose one decision at a time, with a short title and what accepting or rejecting changes. Version 0.4.2 lets Claude give a Task to someone and mark one complete when you ask, and tells it when handing off completes a Task. Version 0.4.0 taught it when to ask on a Task and how to answer. Update the plugin with `/plugin` in Claude Code, then restart Claude Code; the Mac app tells you when the release you run is older than the one it expects.
 
 **Updating from 0.1.0.** The plugin no longer uses a pasted token, so after you update, Claude Code shows that Station Z needs sign-in once. Run `/mcp`, choose **station-z** and **Authenticate**.
 
@@ -73,7 +75,7 @@ The Codex app reads the same settings as the CLI (`~/.codex`), so the plugin ins
 ```toml
 [mcp_servers.station-z]
 url = "http://localhost:3000/mcp"
-http_headers = { "X-Station-Z-Plugin" = "0.4.0" }
+http_headers = { "X-Station-Z-Plugin" = "0.4.4" }
 ```
 
 **Commands.** The plugin's skills (start, finish and add) are Codex skills too: ask for them by name, for example "use the Station Z start skill for SZ-12", or pick them from the skills list. As in Claude Code you rarely need them once the hooks are trusted.
@@ -115,7 +117,7 @@ opencode plugin remove "git+https://github.com/adim86/station-z.git#path:/plugin
 opencode plugin add "git+https://github.com/adim86/station-z.git#path:/plugins/station-z"
 ```
 
-To pin a release instead, name its tag or commit: `"git+https://github.com/adim86/station-z.git#v0.4.0::path:/plugins/station-z"`.
+To pin a release instead, name its tag or commit: `"git+https://github.com/adim86/station-z.git#v0.4.4::path:/plugins/station-z"`.
 
 ### Without the plugin
 
@@ -127,13 +129,15 @@ The plugin names itself and its release to Station Z on every call. **Where work
 
 ## Link a repository to its Project
 
-Commit a `.station-z.json` at the repository root:
+In the Mac app, choose the repository's folder when you make the Project (or later in Project settings, Choose folder…). The app saves its GitHub repository on the Project, adds `.station-z.json` at the repository root for you to commit, and remembers the link in `~/.station-z/linked-repositories`.
+
+Or commit the file yourself:
 
 ```json
 { "project": "SZ" }
 ```
 
-Add `"company": "Blinq"` if several of your companies use the same Project key. In repositories without this file the plugin stays silent.
+Add `"company": "Blinq"` if several of your companies use the same Project key. In a repository without the file, the plugin looks up its GitHub `origin` in `~/.station-z/linked-repositories`; in repositories linked neither way it stays silent.
 
 ## How it decides
 

@@ -3,9 +3,10 @@
 // Station Z Project and Task the work belongs to, and to hand off when a pull
 // request opens. It also connects the Station Z MCP server, naming the plugin
 // release so the Mac app can tell the plugin is there, and registers the
-// plugin's skills. Silent in repositories without a .station-z.json file.
+// plugin's skills. Silent in repositories linked to no Project.
 import { execFileSync } from "node:child_process"
 import { existsSync, readdirSync, readFileSync } from "node:fs"
+import { homedir } from "node:os"
 import { dirname, join } from "node:path"
 import { fileURLToPath } from "node:url"
 
@@ -72,11 +73,19 @@ export function connect(editor, address) {
   }
 }
 
-// The Project the repository's .station-z.json names, with the current
-// branch, or null outside a linked repository.
-export function repositoryLink(directory) {
+// The Project the repository's .station-z.json names, or else the one its
+// GitHub remote is linked to in ~/.station-z/linked-repositories (kept by the
+// Mac app), with the current branch; null outside a linked repository.
+export function repositoryLink(directory, home = process.env.STATION_Z_HOME || homedir()) {
   const root = git(directory, "rev-parse", "--show-toplevel")
   if (!root) return null
+  const named = fileLink(root) ?? remoteLink(root, home)
+  if (!named) return null
+  // Empty on a detached HEAD, like a trunk branch: no Task to name.
+  return { ...named, branch: git(root, "symbolic-ref", "--short", "-q", "HEAD") }
+}
+
+function fileLink(root) {
   const file = join(root, ".station-z.json")
   if (!existsSync(file)) return null
   let config
@@ -87,12 +96,30 @@ export function repositoryLink(directory) {
   }
   const project = String(config?.project ?? "").trim().toUpperCase()
   if (!project) return null
-  return {
-    project,
-    company: typeof config.company === "string" ? config.company.trim() : "",
-    // Empty on a detached HEAD, like a trunk branch: no Task to name.
-    branch: git(root, "symbolic-ref", "--short", "-q", "HEAD"),
+  return { project, company: typeof config.company === "string" ? config.company.trim() : "" }
+}
+
+// "owner/name" from a GitHub remote over https or ssh, or null.
+export function githubRepository(remote) {
+  const match = String(remote ?? "")
+    .trim()
+    .match(/^(?:git@github\.com:|(?:https?|ssh|git):\/\/(?:[^@/]+@)?github\.com\/)([^/]+\/[^/]+?)(?:\.git)?\/?$/)
+  return match ? match[1] : null
+}
+
+function remoteLink(root, home) {
+  const file = join(home, ".station-z", "linked-repositories")
+  if (!existsSync(file)) return null
+  const repository = githubRepository(git(root, "remote", "get-url", "origin"))
+  if (!repository) return null
+  let found = null
+  for (const line of readFileSync(file, "utf8").split("\n")) {
+    const [name, key, company] = line.split("\t")
+    if (name && key && name.toLowerCase() === repository.toLowerCase()) {
+      found = { project: key.trim().toUpperCase(), company: (company ?? "").trim() }
+    }
   }
+  return found
 }
 
 // The same note the session start hook gives Claude Code and Codex.

@@ -7,7 +7,8 @@ input=$(cat)
 
 # Claude Code sets CLAUDE_PROJECT_DIR; Codex runs hooks in the session folder.
 root=$(git -C "${CLAUDE_PROJECT_DIR:-$PWD}" rev-parse --show-toplevel 2>/dev/null) || exit 0
-[ -f "$root/.station-z.json" ] || exit 0
+. "$(dirname "$0")/station-z-project.sh"
+station_z_project "$root" || exit 0
 
 # For Bash, only `gh pr create` counts; other tools reach here only when their
 # name ends in create_pull_request.

@@ -1,6 +1,6 @@
 ---
 name: track-work
-description: Keeps the Station Z board in step with coding work, so nobody updates it by hand. Use whenever you are about to change code in a repository that has a .station-z.json file, when you open a pull request there, when you find work you are not going to do now, when you need an answer only a person can give, and when the person asks you to add a Task or card to the board or change one's title or description.
+description: Keeps the Station Z board in step with coding work, so nobody updates it by hand. Use whenever you are about to change code in a repository that has a .station-z.json file, when you open a pull request there, when you find work you are not going to do now, when you need an answer only a person can give, when you propose a decision to the record, and when the person asks you to add a Task or card to the board, change one's title or description, give one to someone or mark one complete.
 user-invocable: false
 ---
 
@@ -27,12 +27,23 @@ Call it once per piece of work, before your first edit. Not for questions, expla
 
 Small changes go onto the Project's rolling **System maintenance** Task as Subtasks, 15 per maintenance Task. You never start or finish the maintenance Task itself.
 
+## A picture of the finished work
+
+`start_work` gives a picture upload link for the Task (not for a small change). The Project's Timeline shows the Task's newest picture with its entry, so a picture tells the work better than words alone.
+
+- If the change has something to look at (a screen, page, email, chart or diagram), upload one picture of the result before `finish_work`, preferably the screenshot you already took to check the work: `curl -sS -F file=@/path/to/shot.png "<link>"`. PNG, JPEG, GIF or WebP, up to 3.5 MB.
+- If there is nothing to look at, upload nothing; the Timeline tells the entry in words.
+- At most 3 pictures per Task. Upload the best one last: the Timeline shows the newest.
+- Never upload a picture that shows secrets (keys, tokens, passwords, personal data) or windows unrelated to the work.
+- The link works for 6 hours. If it has expired, call `start_work` for the Task again for a new one.
+
 ## 2. When the pull request is open: `finish_work`
 
 Call `finish_work` with `task`, `pull_request_url`, `branch`, a `summary` of what changed in one or two sentences, and `remaining`: anything untested, left out or worth a reviewer's attention. Be factual; your summary is recorded as agent-reported, not as verified.
 
 - A small change is then **complete**.
-- Any other Task moves to **Review**. Confirming completion is a person's decision, so do not try to complete it another way.
+- A Task your person answers for (as its Primary Owner, a co-owner or a project lead) is **complete** when there is no pull request.
+- A Task with a pull request always moves to **Review**, and so does any other Task. It completes when its Primary Owner, a co-owner or a project lead reviews it and confirms completion. Don't complete it yourself unless your person asks (see section 8).
 
 If the work ends without a pull request but is ready for a person (for example a config change applied directly), call `finish_work` without a link and say so in the summary.
 
@@ -61,6 +72,42 @@ A question is discussion between people and you, not the record. Asking, answeri
 ## 6. When the person asks to change a Task: `update_task`
 
 "Rename SZ-23", "that card's title is out of date", "reword the description": call `update_task` with `task` and the new `title`, `description` or both. "SZ-23 is due Friday" or "it starts on the 1st": pass `due_on` or `starts_on` as `YYYY-MM-DD`, working out the date from today, or `none` to clear one. "Set its estimate to 5": pass `fields` by name (`{"Estimate": 5}`, `null` to clear). Dates and fields are planned and move nothing. Only when they ask; don't tidy Tasks on your own. A new description on a Task approved as ready asks for its readiness to be reassessed; tell them when the tool says so. Acceptance Criteria, owners, Deliverable and parent can't be changed this way: they are a person's decision, made in Station Z.
+
+## 7. When the person asks to give a Task to someone: `assign_task`
+
+"Give SZ-23 to Sam", "Ana is doing SZ-23", "I'll take SZ-23": call `assign_task` with `task` and `person`, a name or email address of someone in the Project. It makes them the Execution Owner, the person who does the work. The same rule as in Station Z applies: the Primary Owner or a project lead assigns anyone, and anyone can take an unassigned Task for themselves. If the tool refuses, tell the person why in one line. Only when they ask; `start_work` already makes your person the Execution Owner of work you start.
+
+## 8. When the person asks to mark a Task complete: `complete_task`
+
+"Mark SZ-23 done", "SZ-23 is finished, close it": call `complete_task` with `task`. It works when your person is the Task's Primary Owner, a co-owner or a project lead and the Task has no open Blockers; otherwise tell them who can confirm it. Only when they ask: never complete a Task because you think the work is finished.
+
+## 9. Proposing to the record: `propose_knowledge`
+
+When you find a decision, requirement, constraint or assumption that should be recorded, propose it; a person accepts or rejects it, reading only what you write. Write it so they know exactly what they are deciding:
+
+- `title`: the choice in about ten plain words, at most 90 characters.
+- `statement`: one sentence that makes one decision, at most 200 characters. Anything else is a separate proposal.
+- `if_accepted`: what changes, and for whom.
+- `if_rejected`: what happens instead, or the alternative.
+- `rationale`: the reason, not who said it. "The spec proposed this" is not a reason.
+
+Use the Project's words, not code names or internal jargon. An `open_question` is answered, not accepted, so it needs no `if_accepted` or `if_rejected`.
+
+Good:
+- title: Albums and Artists use the Songs sort rules
+- statement: Albums and Artists sort by the same rules as Songs, ignoring a leading The.
+- if_accepted: Albums and Artists lists reorder, and their own sort setting goes away.
+- if_rejected: Each list keeps its own sort, so The Beatles stays under T in Albums.
+- rationale: People expect one order across the library.
+
+Bad:
+- title: Library sorting per spec
+- statement: Albums, Artists and Playlists use the Songs rules, the sort menu moves to the toolbar and the default becomes Recently Added.
+- rationale: The spec proposed this.
+
+It holds three decisions, says nothing of what accepting or rejecting changes, and its rationale is who proposed it. Propose those as three items.
+
+A proposal that doesn't fit is refused with a list of what to fix. Fix each line and call `propose_knowledge` again; don't drop the proposal.
 
 ## Several pieces of work in one session
 

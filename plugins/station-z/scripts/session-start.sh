@@ -1,20 +1,16 @@
 #!/usr/bin/env bash
 # Tells the agent (Claude Code or Codex) which Station Z Project this repository belongs to, and which
 # Task the current branch is linked to, so the board follows the work.
-# Silent in repositories without a .station-z.json file.
+# Without a .station-z.json file it looks up the repository's GitHub remote in
+# ~/.station-z/linked-repositories, which the Mac app keeps when someone links
+# a folder. Silent in repositories that are neither.
 set -u
 
 root=$(git -C "${CLAUDE_PROJECT_DIR:-$PWD}" rev-parse --show-toplevel 2>/dev/null) || exit 0
-config="$root/.station-z.json"
-[ -f "$config" ] || exit 0
-
-field() {
-  sed -n "s/.*\"$1\"[[:space:]]*:[[:space:]]*\"\([^\"]*\)\".*/\1/p" "$config" | head -n 1
-}
-
-project=$(field project | tr '[:lower:]' '[:upper:]')
-company=$(field company)
-[ -n "$project" ] || exit 0
+. "$(dirname "$0")/station-z-project.sh"
+station_z_project "$root" || exit 0
+project=$STATION_Z_PROJECT
+company=$STATION_Z_COMPANY
 
 echo "Station Z: this repository belongs to Station Z Project $project${company:+ in the company \"$company\" (pass company \"$company\" to every Station Z tool)}."
 echo "Keep its board in step with your work by following the station-z:track-work skill: call the Station Z start_work tool before you change code, and finish_work when the pull request is open. Do not call them for questions, reviews or planning that change no code."

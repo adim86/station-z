@@ -1,6 +1,6 @@
 {
   "name": "station-z",
-  "version": "0.4.0",
+  "version": "0.4.4",
   "description": "Keeps your Station Z board in step with your work. Codex starts, creates and hands off Tasks as it codes, and gathers small changes on a rolling maintenance Task.",
   "author": { "name": "Blinq" },
   "repository": "https://github.com/adim86/station-z",

@@ -1,7 +1,7 @@
 // Run with: node --test plugins/station-z/opencode/server.test.js
 import assert from "node:assert/strict"
 import { execFileSync } from "node:child_process"
-import { mkdtempSync, readFileSync, writeFileSync } from "node:fs"
+import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
 import { test } from "node:test"
@@ -11,6 +11,7 @@ import plugin, {
   VERSION,
   adapt,
   connect,
+  githubRepository,
   handedOff,
   handOffNote,
   openedPullRequest,
@@ -63,6 +64,26 @@ test("is silent outside a repository linked to a Project", () => {
   assert.equal(repositoryLink(repository()), null)
   assert.equal(repositoryLink(repository({ ".station-z.json": "not json" })), null)
   assert.equal(repositoryLink(mkdtempSync(join(tmpdir(), "station-z-plain-"))), null)
+})
+
+test("finds the Project of a repository without the file from its GitHub remote", () => {
+  const directory = repository()
+  execFileSync("git", ["-C", directory, "remote", "add", "origin", "git@github.com:Acme/Shop.git"])
+  const home = mkdtempSync(join(tmpdir(), "station-z-home-"))
+  assert.equal(repositoryLink(directory, home), null)
+  mkdirSync(join(home, ".station-z"))
+  writeFileSync(join(home, ".station-z", "linked-repositories"), "other/repo\tOR\t\nacme/shop\tshop\tAcme\n")
+  assert.deepEqual(repositoryLink(directory, home), { project: "SHOP", company: "Acme", branch: "main" })
+  writeFileSync(join(directory, ".station-z.json"), '{ "project": "tg" }')
+  assert.equal(repositoryLink(directory, home).project, "TG")
+})
+
+test("reads owner and name from GitHub remotes only", () => {
+  assert.equal(githubRepository("https://github.com/acme/shop.git"), "acme/shop")
+  assert.equal(githubRepository("ssh://git@github.com/acme/shop"), "acme/shop")
+  assert.equal(githubRepository("git@github.com:acme/shop.git"), "acme/shop")
+  assert.equal(githubRepository("git@gitlab.com:acme/shop.git"), null)
+  assert.equal(githubRepository(""), null)
 })
 
 test("tells the agent the Project, and the Task a branch names", () => {

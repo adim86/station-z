@@ -31,8 +31,15 @@ Small changes go onto the Project's rolling **System maintenance** Task as Subta
 
 `start_work` gives a picture upload link for the Task (not for a small change). The Project's Timeline shows the Task's newest picture with its entry, so a picture tells the work better than words alone.
 
-- If the change has something to look at (a screen, page, email, chart or diagram), upload one picture of the result before `finish_work`, preferably the screenshot you already took to check the work: `curl -sS -F file=@/path/to/shot.png "<link>"`. PNG, JPEG, GIF or WebP, up to 3.5 MB.
-- If there is nothing to look at, upload nothing; the Timeline tells the entry in words.
+If the change has something to look at (a screen, page, email, chart or diagram), upload one picture of the result before `finish_work`: `curl -sS -F file=@/path/to/shot.png "<link>"`. PNG, JPEG, GIF or WebP, up to 3.75 MB; shrink a larger one first. If there is nothing to look at, upload nothing; the Timeline tells the entry in words.
+
+Capturing the screen needs a permission (on macOS, Screen & System Audio Recording) that many people have not granted. Make the picture the first of these ways that works:
+
+1. **Take it without reading the screen.** For a web page, an email rendered as HTML or a dashboard, use a headless browser (Playwright, or your own browser pane) and save a screenshot of the page. For an iOS Simulator app, `xcrun simctl io booted screenshot /path/to/shot.png`; with more than one simulator booted, name the device's UDID in place of `booted`.
+2. **Draw the view itself into a PNG.** For a SwiftUI or Mac screen, card, row or chart, add a throwaway test hook that renders the view with `ImageRenderer` (scale 2) from fixture data, and delete it before you commit. On macOS 26, Liquid Glass toolbars, sidebars and menus draw blank this way: use a later way for those.
+3. **Use a picture that already exists** and matches what you built: the repository's CI screenshots from a run on this change (not an older one from the main branch), or an export of the design.
+4. **Capture the screen only when nothing else gives the picture**: the earlier ways draw it blank or not at all, or it exists only on screen. Capture only the app's own window, never the whole screen: `screencapture -l <window id> /path/to/shot.png`. To find the window id, run a short Swift script that reads `CGWindowListCopyWindowInfo(.optionOnScreenOnly, kCGNullWindowID)` and prints `kCGWindowNumber` for the entries whose `kCGWindowOwnerName` is the app's name. If you can't find it, don't fall back to the whole screen. If the capture fails for want of the permission, ask the person once whether they want to grant it for this picture; if they don't, or no one is there to answer, send no picture.
+
 - At most 3 pictures per Task. Upload the best one last: the Timeline shows the newest.
 - Never upload a picture that shows secrets (keys, tokens, passwords, personal data) or windows unrelated to the work.
 - The link works for 6 hours. If it has expired, call `start_work` for the Task again for a new one.

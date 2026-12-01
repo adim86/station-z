@@ -48,7 +48,7 @@ There is no token to copy. The first time Claude Code uses Station Z it shows th
 
 The connection belongs to Claude Code, not to your Mac app session: signing out of the app leaves it working. To disconnect, choose **Revoke** in **Settings › Agents**.
 
-**Updating to 0.4.4.** Version 0.4.4 has Claude send a picture of finished work that has something to look at, so the Timeline shows it. Version 0.4.3 teaches Claude to propose one decision at a time, with a short title and what accepting or rejecting changes. Version 0.4.2 lets Claude give a Task to someone and mark one complete when you ask, and tells it when handing off completes a Task. Version 0.4.0 taught it when to ask on a Task and how to answer. Update the plugin with `/plugin` in Claude Code, then restart Claude Code; the Mac app tells you when the release you run is older than the one it expects.
+**Updating to 0.4.5.** Version 0.4.5 has Claude make the picture of finished work without the Screen Recording permission where it can (a headless browser, the Simulator, or drawing the view itself), and captures only the app's own window when nothing else can give the picture. Version 0.4.4 has Claude send a picture of finished work that has something to look at, so the Timeline shows it. Version 0.4.3 teaches Claude to propose one decision at a time, with a short title and what accepting or rejecting changes. Version 0.4.2 lets Claude give a Task to someone and mark one complete when you ask, and tells it when handing off completes a Task. Version 0.4.0 taught it when to ask on a Task and how to answer. Update the plugin with `/plugin` in Claude Code, then restart Claude Code; the Mac app tells you when the release you run is older than the one it expects.
 
 **Updating from 0.1.0.** The plugin no longer uses a pasted token, so after you update, Claude Code shows that Station Z needs sign-in once. Run `/mcp`, choose **station-z** and **Authenticate**.
 
@@ -75,7 +75,7 @@ The Codex app reads the same settings as the CLI (`~/.codex`), so the plugin ins
 ```toml
 [mcp_servers.station-z]
 url = "http://localhost:3000/mcp"
-http_headers = { "X-Station-Z-Plugin" = "0.4.4" }
+http_headers = { "X-Station-Z-Plugin" = "0.4.5" }
 ```
 
 **Commands.** The plugin's skills (start, finish and add) are Codex skills too: ask for them by name, for example "use the Station Z start skill for SZ-12", or pick them from the skills list. As in Claude Code you rarely need them once the hooks are trusted.
@@ -117,7 +117,7 @@ opencode plugin remove "git+https://github.com/adim86/station-z.git#path:/plugin
 opencode plugin add "git+https://github.com/adim86/station-z.git#path:/plugins/station-z"
 ```
 
-To pin a release instead, name its tag or commit: `"git+https://github.com/adim86/station-z.git#v0.4.4::path:/plugins/station-z"`.
+To pin a release instead, name its tag or commit: `"git+https://github.com/adim86/station-z.git#v0.4.5::path:/plugins/station-z"`.
 
 ### Without the plugin
 

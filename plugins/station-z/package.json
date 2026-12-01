@@ -1,6 +1,6 @@
 {
   "name": "station-z-opencode",
-  "version": "0.4.4",
+  "version": "0.4.5",
   "description": "Keeps your Station Z board in step with your work. OpenCode starts, creates and hands off Tasks as it codes, and gathers small changes on a rolling maintenance Task.",
   "private": true,
   "type": "module",

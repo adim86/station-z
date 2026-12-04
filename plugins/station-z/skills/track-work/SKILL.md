@@ -12,7 +12,7 @@ The Project key is in `.station-z.json` at the repository root (the session star
 
 ## 1. Before you change code: `start_work`
 
-Call it once per piece of work, before your first edit. Not for questions, explanations, reviews or planning that change no code.
+Call it once per piece of work, before your first edit. Not for questions, explanations, reviews or planning that change no code (design work in another app has its own section, 10).
 
 1. **Find the Task.** If the session start note says the branch is linked to a Task, use that. If the person named a Task (for example `SZ-12`), use that. Otherwise call `list_project_tasks` with a `query` of two or three words from the request and pick the Task whose outcome this work delivers. Only pick one that clearly matches; a near miss is worse than a new Task.
 2. **Decide the size** when there is no Task. Use `small` only when all of these hold:
@@ -116,9 +116,37 @@ It holds three decisions, says nothing of what accepting or rejecting changes, a
 
 A proposal that doesn't fit is refused with a list of what to fix. Fix each line and call `propose_knowledge` again; don't drop the proposal.
 
+## 10. Design in other apps: `start_work` and `finish_work` with `app`
+
+Design an agent does in Paper, Figma, Claude Design or any other app is work too, and it shows on its card. Any design app counts: name it as the person would say it ("Paper", "Figma", "Claude Design", "Sketch"). Station Z matches the name loosely and records an app it has not seen before.
+
+**Designing for a card.**
+1. **Find the card** before your first change in the app. Call `list_project_tasks` with a `query` from what the person asked for and the Paper page or Figma file name. One clear match: use it. Several or none: ask the person, naming the candidates. Don't guess.
+2. **Call `start_work`** with `task` (the card) and `app`. Station Z finds the card's open design Subtask, or adds one, and starts it; the card itself is not touched. Pass the card, or the design Subtask itself if you were given it. The answer names the Subtask and gives a picture upload link. No `branch`, no `size`.
+3. **No card fits.** Ask the person whether to track the design. Only if they say yes, call `start_work` with `title` (the outcome, as for code) and `app`, which makes a design Task. If they say no, carry on without Station Z.
+4. **When the design is ready for a person**, call `finish_work` with `task` (the design Subtask or Task that `start_work` named), `app`, a `summary` in a sentence or two, and `link`, a link to the design (the Paper page, the Figma frame, the Claude Design artifact). It moves to Review; a person reviews and completes it. Never complete it yourself.
+5. **Design again later** on the same card: call `start_work` with `app` again. An open design Subtask is reused.
+
+**A picture.** `start_work` with `app` gives an upload link, used the way section "A picture of the finished work" describes (same file types and size, never secrets). For Paper, use its `export` tool on the main artboard; for Figma, the screenshot tool on the frame; for any other app, a screenshot of the design. Upload the best one last; design pictures have their own limit of 3 per card, apart from code pictures.
+
+**Code built from a design made elsewhere.** When the person points you at a design (a Paper page, a Figma frame, a Claude Design artifact, or an attached file) and asks you to build it, call `start_work` as for code, without `app`, and add `design`: the link, or a short description when it is an attached file with no link. Station Z records "Built from a design in Figma: <link>." on the card (a reference, not credit) and gives a design picture upload link: export or screenshot the design, or send the attached file itself, and upload one picture. No design Subtask is made.
+
+**Switched off.** If the answer is "Design in <App> isn't tracked for <KEY>. Carry on without Station Z.", the Project has that app switched off. Carry on with the design and don't call Station Z for it again.
+
+The plugin reminds you once in a session when you first write in Paper, Figma or Claude Design without having called `start_work` with that app, and once more, when the person next writes, after you started design with `start_work` and an app without handing it off. Each new `start_work` with an app can earn one more reminder, and it may come before the design is done: hand off only when it is ready. In an app it does not recognise, the reminders don't come: this section is all there is.
+
+## 11. When the plugin asks you to record commits: `record_commits`
+
+After a `git push` in a repository where no Station Z git hook records pushes (a cloud session, say), the plugin reads what you pushed from git and gives you the arguments for `record_commits`.
+
+- Call `record_commits` once, right away, with exactly those arguments. Don't change, reorder, shorten or add anything, even what looks wrong: the plugin read it from git.
+- Never gather commits yourself, and never call `record_commits` unasked.
+- If it refuses (the Project records another remote, or none yet), tell the person in one line and carry on. The plugin doesn't ask again for that remote in this session.
+- It doesn't hand off the work: `finish_work` still does that when the pull request is open.
+
 ## Several pieces of work in one session
 
-Finish one before starting the next: `finish_work`, then `start_work` for the next. If the person changes direction mid-way, start the new work; the previous Task stays where it is and its owner will see it.
+Finish one before starting the next: `finish_work`, then `start_work` for the next. Design in an app and the code it leads to are separate pieces: hand the design off before you start the code. If the person changes direction mid-way, start the new work; the previous Task stays where it is and its owner will see it.
 
 ## When a tool returns an error
 

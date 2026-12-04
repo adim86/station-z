@@ -1,7 +1,7 @@
 {
   "name": "station-z",
   "displayName": "Station Z",
-  "version": "0.4.5",
+  "version": "0.6.0",
   "description": "Keeps your Station Z board in step with your work. Claude Code starts, creates and hands off Tasks as it codes, and gathers small changes on a rolling maintenance Task.",
   "author": { "name": "Blinq" },
   "repository": "https://github.com/adim86/station-z",

@@ -13,7 +13,7 @@ project=$STATION_Z_PROJECT
 company=$STATION_Z_COMPANY
 
 echo "Station Z: this repository belongs to Station Z Project $project${company:+ in the company \"$company\" (pass company \"$company\" to every Station Z tool)}."
-echo "Keep its board in step with your work by following the station-z:track-work skill: call the Station Z start_work tool before you change code, and finish_work when the pull request is open. Do not call them for questions, reviews or planning that change no code."
+echo "Keep its board in step with your work by following the station-z:track-work skill: call the Station Z start_work tool before you change code or design in any app, and finish_work when the pull request is open or the design is ready. Do not call them for questions, reviews or planning that change nothing."
 
 branch=$(git -C "$root" rev-parse --abbrev-ref HEAD 2>/dev/null)
 case "$branch" in ""|HEAD|main|master|develop|trunk) exit 0 ;; esac

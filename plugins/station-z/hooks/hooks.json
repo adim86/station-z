@@ -1,5 +1,5 @@
 {
-  "description": "Tell the agent (Claude Code or Codex) which Station Z Project and Task the work belongs to, and to hand off when a pull request opens.",
+  "description": "Tell the agent (Claude Code or Codex) which Station Z Project and Task the work belongs to, to hand off when a pull request opens, and to record design work in Paper, Figma or Claude Design, and to record what it pushes where no Station Z git hook does.",
   "hooks": {
     "SessionStart": [
       {
@@ -8,11 +8,52 @@
         ]
       }
     ],
+    "PreToolUse": [
+      {
+        "matcher": "^Bash$",
+        "hooks": [
+          { "type": "command", "command": "\"${CLAUDE_PLUGIN_ROOT}/scripts/record-pushes.sh\"", "timeout": 10 }
+        ]
+      }
+    ],
     "PostToolUse": [
+      {
+        "matcher": "^(Bash|mcp__.*__record_commits)$",
+        "hooks": [
+          { "type": "command", "command": "\"${CLAUDE_PLUGIN_ROOT}/scripts/record-pushes.sh\"", "timeout": 30 }
+        ]
+      },
       {
         "matcher": "^(Bash|mcp__.*__create_pull_request)$",
         "hooks": [
           { "type": "command", "command": "\"${CLAUDE_PLUGIN_ROOT}/scripts/after-pull-request.sh\"" }
+        ]
+      },
+      {
+        "matcher": "^mcp__(([^_]|_[^_])*[-_])?(paper|Paper|figma|Figma|claude[-_]?design|Claude[-_]?Design)([^_]|_[^_])*__(create|update|write|set|duplicate|delete|move|rename|generate|edit|insert|replace)[A-Za-z0-9_]*$",
+        "hooks": [
+          { "type": "command", "command": "\"${CLAUDE_PLUGIN_ROOT}/scripts/after-design-tool.sh\"" }
+        ]
+      },
+      {
+        "matcher": "^mcp__.*station-z.*__(start_work|finish_work)$",
+        "hooks": [
+          { "type": "command", "command": "\"${CLAUDE_PLUGIN_ROOT}/scripts/after-design-tool.sh\"" }
+        ]
+      }
+    ],
+    "PostToolUseFailure": [
+      {
+        "matcher": "^(Bash|mcp__.*__record_commits)$",
+        "hooks": [
+          { "type": "command", "command": "\"${CLAUDE_PLUGIN_ROOT}/scripts/record-pushes.sh\"", "timeout": 30 }
+        ]
+      }
+    ],
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          { "type": "command", "command": "\"${CLAUDE_PLUGIN_ROOT}/scripts/design-reminder.sh\"" }
         ]
       }
     ]

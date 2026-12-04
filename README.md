@@ -18,7 +18,7 @@ codex plugin add station-z@station-z &&
 codex mcp login station-z
 ```
 
-Then run `/hooks` in Codex and trust both Station Z hooks.
+Then run `/hooks` in Codex and trust the Station Z hooks.
 
 **OpenCode 2**
 

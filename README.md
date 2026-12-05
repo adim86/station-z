@@ -5,7 +5,7 @@ Keeps your [Station Z](https://stationz.app) board in step with your work, in Cl
 **Claude Code**
 
 ```
-claude plugin marketplace add adim86/station-z &&
+claude plugin marketplace add Blinq-Software-LLC/station-z &&
 claude plugin install station-z@station-z &&
 claude mcp login plugin:station-z:station-z
 ```
@@ -13,7 +13,7 @@ claude mcp login plugin:station-z:station-z
 **Codex**
 
 ```
-codex plugin marketplace add adim86/station-z &&
+codex plugin marketplace add Blinq-Software-LLC/station-z &&
 codex plugin add station-z@station-z &&
 codex mcp login station-z
 ```
@@ -23,7 +23,7 @@ Then run `/hooks` in Codex and trust the Station Z hooks.
 **OpenCode 2**
 
 ```
-opencode plugin add "git+https://github.com/adim86/station-z.git#path:/plugins/station-z" &&
+opencode plugin add "git+https://github.com/Blinq-Software-LLC/station-z.git#path:/plugins/station-z" &&
 opencode mcp auth station-z
 ```
 

@@ -5,7 +5,7 @@
   "private": true,
   "type": "module",
   "author": "Blinq",
-  "repository": "https://github.com/adim86/station-z",
+  "repository": "https://github.com/Blinq-Software-LLC/station-z",
   "exports": {
     "./server": "./opencode/server.js"
   },

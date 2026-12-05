@@ -16,10 +16,10 @@ Every step appears in the Task's Work History as "Claude Code for *your name*", 
 
 ## Install
 
-The plugin is published at [adim86/station-z](https://github.com/adim86/station-z), so anyone can install it. It carries the Station Z MCP server, so installing it adds both, and one command from a terminal does that and signs in:
+The plugin is published at [Blinq-Software-LLC/station-z](https://github.com/Blinq-Software-LLC/station-z), so anyone can install it. It carries the Station Z MCP server, so installing it adds both, and one command from a terminal does that and signs in:
 
 ```
-claude plugin marketplace add adim86/station-z &&
+claude plugin marketplace add Blinq-Software-LLC/station-z &&
 claude plugin install station-z@station-z &&
 claude mcp login plugin:station-z:station-z
 ```
@@ -27,7 +27,7 @@ claude mcp login plugin:station-z:station-z
 Or, in Claude Code:
 
 ```
-/plugin marketplace add adim86/station-z
+/plugin marketplace add Blinq-Software-LLC/station-z
 /plugin install station-z@station-z
 ```
 
@@ -64,7 +64,7 @@ The connection belongs to Claude Code, not to your Mac app session: signing out 
 Codex installs the same plugin from the same marketplace: the same skills, the same hooks, and its own connection to Station Z, shown as "Codex for *your name*". One command installs it and signs in:
 
 ```
-codex plugin marketplace add adim86/station-z &&
+codex plugin marketplace add Blinq-Software-LLC/station-z &&
 codex plugin add station-z@station-z &&
 codex mcp login station-z
 ```
@@ -94,7 +94,7 @@ http_headers = { "X-Station-Z-Plugin" = "0.6.0" }
 OpenCode 2 runs the same plugin: the same skills, a plugin module ([opencode/server.js](opencode/server.js)) that does what the hooks do, and its own connection to Station Z, shown as "OpenCode for *your name*". OpenCode 1.x has a different plugin system and isn't supported yet; it can still [connect without the plugin](#without-the-plugin).
 
 ```
-opencode plugin add "git+https://github.com/adim86/station-z.git#path:/plugins/station-z" &&
+opencode plugin add "git+https://github.com/Blinq-Software-LLC/station-z.git#path:/plugins/station-z" &&
 opencode mcp auth station-z
 ```
 
@@ -108,7 +108,7 @@ opencode mcp auth station-z
 {
   "plugins": [
     {
-      "package": "git+https://github.com/adim86/station-z.git#path:/plugins/station-z",
+      "package": "git+https://github.com/Blinq-Software-LLC/station-z.git#path:/plugins/station-z",
       "options": { "server_url": "http://localhost:3000" }
     }
   ]
@@ -120,11 +120,14 @@ A `station-z` server you configured yourself takes the place of the plugin's and
 **Updating.** In OpenCode 2.4, `opencode plugin update` fetches the latest release from git. Earlier 2.x releases keep the copy they first installed, so remove the plugin and add it again, which works in any of them and is what the Mac app shows when yours is older:
 
 ```
-opencode plugin remove "git+https://github.com/adim86/station-z.git#path:/plugins/station-z" &&
-opencode plugin add "git+https://github.com/adim86/station-z.git#path:/plugins/station-z"
+opencode plugin remove "git+https://github.com/adim86/station-z.git#path:/plugins/station-z"
+opencode plugin remove "git+https://github.com/Blinq-Software-LLC/station-z.git#path:/plugins/station-z"
+opencode plugin add "git+https://github.com/Blinq-Software-LLC/station-z.git#path:/plugins/station-z"
 ```
 
-To pin a release instead, name its tag or commit: `"git+https://github.com/adim86/station-z.git#v0.6.0::path:/plugins/station-z"`.
+The first line removes a plugin added before 2026-12-05, when it was published at adim86/station-z; OpenCode removes a plugin only by the address it was added from. Run each line even if one before it says the plugin isn't there.
+
+To pin a release instead, name its tag or commit: `"git+https://github.com/Blinq-Software-LLC/station-z.git#v0.6.0::path:/plugins/station-z"`.
 
 ### Without the plugin
 
